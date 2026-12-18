@@ -1,0 +1,320 @@
+[
+  {
+    "id": "cpu1",
+    "kind": "cpu",
+    "brand": "AMD",
+    "name": "Ryzen 5 5600",
+    "price": 54000,
+    "score": 53,
+    "watts": 65,
+    "spec": {
+      "socket": "AM4",
+      "cores": 6
+    }
+  },
+  {
+    "id": "cpu2",
+    "kind": "cpu",
+    "brand": "AMD",
+    "name": "Ryzen 5 7500F",
+    "price": 75000,
+    "score": 75,
+    "watts": 65,
+    "spec": {
+      "socket": "AM5",
+      "cores": 6
+    }
+  },
+  {
+    "id": "cpu3",
+    "kind": "cpu",
+    "brand": "Intel",
+    "name": "Core i5-12400F",
+    "price": 65000,
+    "score": 63,
+    "watts": 117,
+    "spec": {
+      "socket": "LGA1700",
+      "cores": 6
+    }
+  },
+  {
+    "id": "cpu4",
+    "kind": "cpu",
+    "brand": "AMD",
+    "name": "Ryzen 7 7700",
+    "price": 122000,
+    "score": 94,
+    "watts": 88,
+    "spec": {
+      "socket": "AM5",
+      "cores": 8
+    }
+  },
+  {
+    "id": "gpu5",
+    "kind": "gpu",
+    "brand": "AMD",
+    "name": "Radeon RX 6600",
+    "price": 112000,
+    "score": 52,
+    "watts": 132,
+    "spec": {
+      "gb": 8,
+      "mm": 230
+    }
+  },
+  {
+    "id": "gpu6",
+    "kind": "gpu",
+    "brand": "NVIDIA",
+    "name": "GeForce RTX 4060",
+    "price": 170000,
+    "score": 71,
+    "watts": 115,
+    "spec": {
+      "gb": 8,
+      "mm": 245
+    }
+  },
+  {
+    "id": "gpu7",
+    "kind": "gpu",
+    "brand": "NVIDIA",
+    "name": "GeForce RTX 4070",
+    "price": 290000,
+    "score": 94,
+    "watts": 200,
+    "spec": {
+      "gb": 12,
+      "mm": 307
+    }
+  },
+  {
+    "id": "board8",
+    "kind": "board",
+    "brand": "MSI",
+    "name": "B550M PRO",
+    "price": 49000,
+    "score": 44,
+    "watts": 18,
+    "spec": {
+      "socket": "AM4",
+      "ram": "DDR4",
+      "format": "mATX"
+    }
+  },
+  {
+    "id": "board9",
+    "kind": "board",
+    "brand": "ASRock",
+    "name": "B650M HDV",
+    "price": 65000,
+    "score": 68,
+    "watts": 20,
+    "spec": {
+      "socket": "AM5",
+      "ram": "DDR5",
+      "format": "mATX"
+    }
+  },
+  {
+    "id": "board10",
+    "kind": "board",
+    "brand": "Gigabyte",
+    "name": "B760M DS3H DDR4",
+    "price": 57000,
+    "score": 58,
+    "watts": 20,
+    "spec": {
+      "socket": "LGA1700",
+      "ram": "DDR4",
+      "format": "mATX"
+    }
+  },
+  {
+    "id": "ram11",
+    "kind": "ram",
+    "brand": "Kingston",
+    "name": "Fury Beast 16 GB",
+    "price": 19000,
+    "score": 42,
+    "watts": 6,
+    "spec": {
+      "ram": "DDR4",
+      "gb": 16,
+      "mhz": 3200
+    }
+  },
+  {
+    "id": "ram12",
+    "kind": "ram",
+    "brand": "Corsair",
+    "name": "Vengeance 32 GB",
+    "price": 34000,
+    "score": 72,
+    "watts": 8,
+    "spec": {
+      "ram": "DDR4",
+      "gb": 32,
+      "mhz": 3600
+    }
+  },
+  {
+    "id": "ram13",
+    "kind": "ram",
+    "brand": "Kingston",
+    "name": "Fury Beast 16 GB",
+    "price": 27000,
+    "score": 53,
+    "watts": 6,
+    "spec": {
+      "ram": "DDR5",
+      "gb": 16,
+      "mhz": 5200
+    }
+  },
+  {
+    "id": "ram14",
+    "kind": "ram",
+    "brand": "G.Skill",
+    "name": "Flare X5 32 GB",
+    "price": 45000,
+    "score": 92,
+    "watts": 8,
+    "spec": {
+      "ram": "DDR5",
+      "gb": 32,
+      "mhz": 6000
+    }
+  },
+  {
+    "id": "ssd15",
+    "kind": "ssd",
+    "brand": "Kingston",
+    "name": "NV3 500 GB",
+    "price": 21000,
+    "score": 43,
+    "watts": 5,
+    "spec": {
+      "gb": 500,
+      "type": "NVMe"
+    }
+  },
+  {
+    "id": "ssd16",
+    "kind": "ssd",
+    "brand": "WD",
+    "name": "Blue SN580 1 TB",
+    "price": 35000,
+    "score": 75,
+    "watts": 6,
+    "spec": {
+      "gb": 1000,
+      "type": "NVMe"
+    }
+  },
+  {
+    "id": "ssd17",
+    "kind": "ssd",
+    "brand": "Samsung",
+    "name": "990 PRO 2 TB",
+    "price": 69000,
+    "score": 96,
+    "watts": 8,
+    "spec": {
+      "gb": 2000,
+      "type": "NVMe"
+    }
+  },
+  {
+    "id": "psu18",
+    "kind": "psu",
+    "brand": "DeepCool",
+    "name": "PF450",
+    "price": 22000,
+    "score": 45,
+    "watts": 0,
+    "spec": {
+      "capacity": 450
+    }
+  },
+  {
+    "id": "psu19",
+    "kind": "psu",
+    "brand": "MSI",
+    "name": "MAG A650BN",
+    "price": 35000,
+    "score": 68,
+    "watts": 0,
+    "spec": {
+      "capacity": 650
+    }
+  },
+  {
+    "id": "psu20",
+    "kind": "psu",
+    "brand": "Corsair",
+    "name": "RM750e",
+    "price": 56000,
+    "score": 84,
+    "watts": 0,
+    "spec": {
+      "capacity": 750
+    }
+  },
+  {
+    "id": "tower21",
+    "kind": "tower",
+    "brand": "DeepCool",
+    "name": "Matrexx 30",
+    "price": 20000,
+    "score": 42,
+    "watts": 5,
+    "spec": {
+      "mm": 250,
+      "height": 151,
+      "format": "mATX"
+    }
+  },
+  {
+    "id": "tower22",
+    "kind": "tower",
+    "brand": "DeepCool",
+    "name": "CC560",
+    "price": 30000,
+    "score": 70,
+    "watts": 9,
+    "spec": {
+      "mm": 370,
+      "height": 163,
+      "format": "ATX"
+    }
+  },
+  {
+    "id": "cooler23",
+    "kind": "cooler",
+    "brand": "DeepCool",
+    "name": "AG200",
+    "price": 10000,
+    "score": 44,
+    "watts": 3,
+    "spec": {
+      "height": 133,
+      "tdp": 100
+    }
+  },
+  {
+    "id": "cooler24",
+    "kind": "cooler",
+    "brand": "DeepCool",
+    "name": "AG400",
+    "price": 15000,
+    "score": 75,
+    "watts": 5,
+    "spec": {
+      "height": 150,
+      "tdp": 180
+    }
+  }
+]
