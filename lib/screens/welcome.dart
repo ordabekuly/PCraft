@@ -89,10 +89,11 @@ class _WelcomeState extends State<Welcome> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Align(
-                    alignment: Alignment.centerRight,
-                    child: Languages(),
-                  ),
+                  if (s.stage != 0)
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: Languages(),
+                    ),
                   const Center(
                     child: Text.rich(
                       TextSpan(

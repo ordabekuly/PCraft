@@ -1,11 +1,11 @@
 {
-    "name": "pcraft",
-    "short_name": "pcraft",
+    "name": "PCraft",
+    "short_name": "PCraft",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0A1120",
+    "theme_color": "#0A1120",
+    "description": "Compare components and plan your PC in tenge.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
@@ -33,3 +33,4 @@
         }
     ]
 }
+

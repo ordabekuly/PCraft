@@ -1,0 +1,7 @@
+<resources>
+ <style name="LaunchTheme" parent="@android:style/Theme.NoTitleBar">
+  <item name="android:windowSplashScreenBackground">@color/pcraft_navy</item>
+  <item name="android:windowSplashScreenAnimatedIcon">@drawable/pcraft_mark</item>
+  <item name="android:windowBackground">@color/pcraft_navy</item>
+ </style>
+</resources>
