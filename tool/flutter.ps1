@@ -21,7 +21,26 @@ try {
     & $flutter @args
     $status = $LASTEXITCODE
 } finally {
-    if ($drive) { subst.exe $drive /D }
+    if ($drive) {
+        subst.exe $drive /D
+        # Restore generated package URIs and Gradle settings for IDE sessions.
+        $properties = Join-Path $PWD 'android\local.properties'
+        if (Test-Path -LiteralPath $properties) {
+            $lines = [IO.File]::ReadAllLines($properties)
+            $lines = foreach ($line in $lines) {
+                if ($line.StartsWith("flutter.sdk=$drive")) {
+                    'flutter.sdk=' + $sdk.Replace('\','\\')
+                } else { $line }
+            }
+            [IO.File]::WriteAllLines($properties, [string[]]$lines)
+        }
+        $config = Join-Path $PWD '.dart_tool\package_config.json'
+        if ((Test-Path -LiteralPath $config) -and
+            ([IO.File]::ReadAllText($config).Contains("file:///$drive/"))) {
+            & "$sdk\bin\flutter.bat" pub get --offline | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw 'Could not restore IDE package paths.' }
+        }
+    }
     Pop-Location
 }
 exit $status
