@@ -141,11 +141,12 @@ class FeedStatus extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final cat = c.watch<Catalog>();
-    if (cat.state == Feed.loading)
+    if (cat.state == Feed.loading) {
       return const Padding(
         padding: EdgeInsets.all(8),
         child: CircularProgressIndicator(),
       );
+    }
     if (cat.state == Feed.online) return const SizedBox.shrink();
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,

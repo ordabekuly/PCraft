@@ -28,27 +28,31 @@ class _NearbyState extends State<Nearby> {
   Future<void> locate() async {
     setState(() => waiting = true);
     try {
-      if (!await Geolocator.isLocationServiceEnabled())
+      if (!await Geolocator.isLocationServiceEnabled()) {
         throw StateError('disabled');
+      }
       var perm = await Geolocator.checkPermission();
-      if (perm == LocationPermission.denied)
+      if (perm == LocationPermission.denied) {
         perm = await Geolocator.requestPermission();
+      }
       if (perm != LocationPermission.always &&
-          perm != LocationPermission.whileInUse)
+          perm != LocationPermission.whileInUse) {
         throw StateError('denied');
+      }
       final p = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.medium,
           timeLimit: Duration(seconds: 12),
         ),
       );
-      if (mounted)
+      if (mounted) {
         setState(() {
           origin = (p.latitude, p.longitude);
           selected = -1;
         });
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         toast(
           context,
           context.t(
@@ -57,6 +61,7 @@ class _NearbyState extends State<Nearby> {
             'Location unavailable. Choose an area.',
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => waiting = false);
     }
@@ -124,10 +129,11 @@ class _NearbyState extends State<Nearby> {
                         'api': '1',
                         'query': '${s.$2},${s.$3}',
                       }),
-                    ))
+                    )) {
                       return;
+                    }
                   } catch (_) {}
-                  if (c.mounted)
+                  if (c.mounted) {
                     toast(
                       c,
                       t(
@@ -136,6 +142,7 @@ class _NearbyState extends State<Nearby> {
                         'Cannot open map',
                       ),
                     );
+                  }
                 },
               ),
             ),

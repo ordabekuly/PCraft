@@ -1,3 +1,5 @@
+import '../models/product.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -254,7 +256,7 @@ class _WelcomeState extends State<Welcome> {
                               redirectTo: Account.redirect,
                             );
                           } catch (_) {
-                            if (c.mounted)
+                            if (c.mounted) {
                               toast(
                                 c,
                                 t(
@@ -263,6 +265,7 @@ class _WelcomeState extends State<Welcome> {
                                   'Sign in failed',
                                 ),
                               );
+                            }
                           }
                         },
                       ),
@@ -310,11 +313,12 @@ class _WelcomeState extends State<Welcome> {
   }
 
   void email(bool signup) {
-    if (ready())
+    if (ready()) {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => EmailForm(signup: signup)),
       );
+    }
   }
 }
 
@@ -368,17 +372,18 @@ class _EmailState extends State<EmailForm> {
           data: {'full_name': name.text.trim()},
           emailRedirectTo: Account.redirect,
         );
-        if (mounted && result.session == null)
+        if (mounted && result.session == null) {
           toast(
             context,
             t('Поштаңызды тексеріңіз', 'Проверьте почту', 'Check your inbox'),
           );
+        }
       } else {
         await auth.signInWithPassword(email: address, password: pass);
       }
       if (mounted) Navigator.pop(context);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         toast(
           context,
           t(
@@ -387,6 +392,7 @@ class _EmailState extends State<EmailForm> {
             'Check your email and password',
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }

@@ -37,8 +37,9 @@ class CatalogApi {
         Kind.cooler => ['height', 'tdp'],
         _ => <String>[],
       };
-      if (numbers.any((key) => p.spec[key] is! int))
+      if (numbers.any((key) => p.spec[key] is! int)) {
         throw const FormatException('Missing dimensions');
+      }
     }
     return parts;
   }
