@@ -1,10 +1,10 @@
 # PCraft
 
-**PCraft** helps you plan a desktop PC in tenge, compare components and keep multiple builds on your phone. The interface supports Қазақша, Русский and English. Guest mode works without an account.
+**PCraft** helps you plan a desktop PC in tenge, compare components and keep multiple builds on your phone. The interface supports Қазақша, Русский and English. Use email and password, sign in with Google, or browse as a guest. The local catalog includes [24 component photos and renders](docs/PHOTOS.md). Open a product and tap its photo to zoom in.
 
-| Welcome | Catalog | Budget match | Your build |
-| --- | --- | --- | --- |
-| ![Guest entry](docs/welcome.png) | ![PCraft home](docs/home.png) | ![Gaming recommendation](docs/suggestion.png) | ![A complete build](docs/builder.png) |
+| Welcome | Catalog | Budget match |
+| --- | --- | --- |
+| ![Guest entry](docs/welcome.png) | ![PCraft home](docs/home.png) | ![Gaming recommendation](docs/suggestion.png) |
 
 ## Run locally
 
@@ -42,7 +42,7 @@ If the Windows SDK path contains spaces and native hooks fail, use the project l
 | [lib/providers](lib/providers) | Shares catalog state, preferences, favorites, named builds and cart quantities with ChangeNotifier. |
 | [lib/services/builder.dart](lib/services/builder.dart) | Searches eight component groups. Rejects over-budget combinations and checks socket, memory, clearances, board format, cooling and estimated power. |
 | [lib/screens](lib/screens) | Implements onboarding, search with a 300 ms debounce, product comparison, shopping and location selection. |
-| [lib/widgets/hardware.dart](lib/widgets/hardware.dart) | Draws the case and installed parts using CustomPainter. |
+| [lib/widgets/hardware.dart](lib/widgets/hardware.dart) | Draws installed parts with CustomPainter. ProductPhoto uses bundled photos for offline access. |
 | [test](test) | Checks model parsing, build logic, persistence, retry and navigation at 320, 412 and 900 logical pixels. |
 
 ## Data and limitations
@@ -53,12 +53,26 @@ Prices, specifications, scoring weights and store pins are for demonstrations. T
 
 Nearby stores use optional approximate location or a manual Almaty reference point. Distances are calculated locally in a straight line. Tapping a demo store opens its coordinates in an external map.
 
-## Optional Supabase sign-in
+## Firebase Authentication
 
-For email and Google sign-in, configure a Supabase project, enable the providers and allow the mobile redirect `kz.pcraft.pcraft://login-callback/`. Configure the provider credentials in Supabase. Run with the project's publishable client key.
+The configured app uses Firebase Authentication for password registration and sign-in, display names, password reset links, email verification, Google login, session restoration and sign-out. To verify an email, go to Profile, send the link, follow it, then tap Check status. For password recovery, open Continue with email → Forgot password. Firebase handles the reset link. The optional remember-email checkbox stores the address in Flutter Secure Storage. PCraft never writes passwords to preferences.
+
+Cart items, favorites and builds are local to the current device and user. The signed-in profile offers a one-time import from the guest workspace.
+
+### Running a fresh clone
+
+Guest mode runs without configuration. To enable sign-in on another machine, copy your local `assets/config/firebase.json` or create it using [the example](docs/firebase.example.json). The file is ignored by Git and bundled into the app at build time. Only use Firebase **client** configuration. Never include service-account credentials, passwords, OAuth client secrets or private signing keys.
+
+1. Enable the Email/Password and Google providers in Firebase Authentication.
+2. Register Android package `kz.pcraft.pcraft` and its signing certificate. Each debug keystore and your release key have different fingerprints. For Google sign-in use the OAuth **web** client ID as `serverClientId`.
+3. For iOS register bundle ID `kz.pcraft.pcraft`. Supply the iOS client ID and match its reversed form in `ios/Runner/Info.plist`. Build and test with Xcode on macOS.
+4. For web, supply the Firebase web client values and authorize your development or deployment domain. No hosting is required for local development.
+5. Rebuild the app. Values are read by [Account.init](lib/services/account.dart). An unconfigured project keeps the guest flow accessible.
+
+### Verification
+
+Run `flutter test` for the offline widget and unit tests. The optional integration test below requires a **fresh disposable Android emulator**, internet access and a configured Firebase project. It changes onboarding preferences on that emulator and registers a randomly named test account, then removes the account in teardown. It does not send mail.
 
 ```sh
-flutter run --dart-define=SUPABASE_URL=https://PROJECT.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=PUBLIC_CLIENT_KEY
+flutter test integration_test/account_test.dart -d emulator-5554 --dart-define=LIVE_AUTH_TEST=true
 ```
-
-Keep administrative keys and OAuth secrets out of the app and repository. Sessions use secure storage. Shopping data stays in a separate local workspace for each account. After signing in, use Profile to import guest data once. The default build uses guest access. Supabase sign-in needs an external project and has not been live-tested.

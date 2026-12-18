@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 import '../models/product.dart';
 import '../providers/catalog.dart';
 import '../providers/workspace.dart';
-import '../widgets/hardware.dart';
+import '../widgets/product_photo.dart';
 import 'welcome.dart';
 
 Future<T?> open<T>(BuildContext c, Widget w) =>
@@ -171,11 +171,11 @@ class PartTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       onTap: onTap ?? () => open(c, Detail(p)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        padding: const EdgeInsets.fromLTRB(11, 11, 5, 11),
         child: Row(
           children: [
-            Hardware(kind: p.kind, height: 58),
-            const SizedBox(width: 8),
+            ProductPhoto(p, height: 76, hero: true),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -187,7 +187,12 @@ class PartTile extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  Text(p.subtitle, style: Theme.of(c).textTheme.bodySmall),
+                  Text(
+                    p.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(c).textTheme.bodySmall,
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     money(p.price),
@@ -258,16 +263,77 @@ class Detail extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Hardware(kind: p.kind, height: 185),
+          GestureDetector(
+            onTap: () => showDialog(
+              context: c,
+              builder: (context) => Dialog(
+                backgroundColor: Colors.white,
+                clipBehavior: Clip.hardEdge,
+                child: Stack(
+                  children: [
+                    InteractiveViewer(
+                      maxScale: 4,
+                      child: ProductPhoto(
+                        p,
+                        height: MediaQuery.sizeOf(context).height * .56,
+                        width: double.infinity,
+                      ),
+                    ),
+                    Positioned(
+                      right: 6,
+                      top: 6,
+                      child: IconButton.filled(
+                        onPressed: () => Navigator.pop(context),
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            child: Stack(
+              children: [
+                ProductPhoto(
+                  p,
+                  height: 240,
+                  width: double.infinity,
+                  hero: true,
+                ),
+                const Positioned(
+                  bottom: 14,
+                  right: 14,
+                  child: Icon(Icons.zoom_in_rounded, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            p.brand.toUpperCase(),
+            style: TextStyle(
+              color: Theme.of(c).colorScheme.primary,
+              letterSpacing: 1.4,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 4),
           Text(
             p.name,
             style: Theme.of(c).textTheme.headlineSmall
                 ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          for (final e in specs(c, p).entries)
+          Text(
+            money(p.price),
+            style: Theme.of(c).textTheme.headlineSmall?.copyWith(
+              color: Theme.of(c).colorScheme.primary,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 12),
+          for (final e in specs(c, p).entries.skip(2))
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 7),
+              padding: const EdgeInsets.symmetric(vertical: 9),
               child: Row(
                 children: [
                   Expanded(child: Text(e.key)),
@@ -367,7 +433,14 @@ class _CompareState extends State<Compare> {
                       Expanded(
                         child: Column(
                           children: [
-                            Hardware(kind: p.kind, height: 100),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(5, 10, 5, 10),
+                              child: ProductPhoto(
+                                p,
+                                height: 116,
+                                width: double.infinity,
+                              ),
+                            ),
                             Text(
                               p.name,
                               textAlign: TextAlign.center,

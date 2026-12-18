@@ -33,11 +33,11 @@ class PCraft extends StatelessWidget {
     ],
     child: Consumer<Settings>(
       builder: (c, s, _) => StreamBuilder(
-        stream: Account.auth?.onAuthStateChange,
+        stream: Account.auth?.userChanges(),
         builder: (c, snapshot) {
           final user = Account.auth?.currentUser;
           final active = user != null || s.guest;
-          final id = user?.id ?? 'guest';
+          final id = user?.uid ?? 'guest';
           final dark = s.dark;
           final scheme =
               ColorScheme.fromSeed(
@@ -45,10 +45,10 @@ class PCraft extends StatelessWidget {
                 brightness: dark ? Brightness.dark : Brightness.light,
               ).copyWith(
                 primary: dark
-                    ? const Color(0xff7bb4ff)
+                    ? const Color(0xff71b4ff)
                     : const Color(0xff125ada),
                 surface: dark
-                    ? const Color(0xff0a1120)
+                    ? const Color(0xff080D18)
                     : const Color(0xfff4f7fd),
               );
           return ChangeNotifierProvider(
@@ -73,7 +73,7 @@ class PCraft extends StatelessWidget {
                   surfaceTintColor: Colors.transparent,
                 ),
                 cardTheme: CardThemeData(
-                  color: dark ? const Color(0xff131f33) : Colors.white,
+                  color: dark ? const Color(0xff121C2C) : Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
@@ -81,7 +81,7 @@ class PCraft extends StatelessWidget {
                 ),
                 navigationBarTheme: NavigationBarThemeData(
                   backgroundColor: dark
-                      ? const Color(0xff101b2e)
+                      ? const Color(0xff0D1523)
                       : Colors.white,
                   indicatorColor: blue.withValues(alpha: .24),
                   height: 69,
@@ -91,7 +91,7 @@ class PCraft extends StatelessWidget {
                 ),
                 inputDecorationTheme: InputDecorationTheme(
                   filled: true,
-                  fillColor: dark ? const Color(0xff152237) : Colors.white,
+                  fillColor: dark ? const Color(0xff131d30) : Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
@@ -101,7 +101,7 @@ class PCraft extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xff145bed),
                     foregroundColor: Colors.white,
-                    minimumSize: const Size(50, 48),
+                    minimumSize: const Size(50, 51),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),

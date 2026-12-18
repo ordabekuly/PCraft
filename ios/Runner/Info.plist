@@ -4,7 +4,7 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
-	<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>kz.pcraft.pcraft</string></array></dict></array>
+	<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLSchemes</key><array><string>com.googleusercontent.apps.643878659832-fhf6h83i5hv523qsrbk1jn5jd50rlh1u</string></array></dict></array>
     <key>NSLocationWhenInUseUsageDescription</key><string>Compare distances to nearby PC stores.</string>
     <key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -70,6 +70,3 @@
 	</array>
 </dict>
 </plist>
-
-
-

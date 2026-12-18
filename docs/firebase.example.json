@@ -1,0 +1,18 @@
+{
+  "project": "YOUR_PROJECT_ID",
+  "sender": "YOUR_MESSAGING_SENDER_ID",
+  "serverClientId": "YOUR_WEB_OAUTH_CLIENT_ID",
+  "android": {
+    "key": "ANDROID_API_KEY",
+    "appId": "ANDROID_APP_ID"
+  },
+  "ios": {
+    "key": "IOS_API_KEY",
+    "appId": "IOS_APP_ID",
+    "clientId": "IOS_CLIENT_ID"
+  },
+  "web": {
+    "key": "WEB_API_KEY",
+    "appId": "WEB_APP_ID"
+  }
+}

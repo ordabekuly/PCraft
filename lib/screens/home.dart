@@ -5,6 +5,8 @@ import '../models/product.dart';
 import '../providers/catalog.dart';
 import '../providers/workspace.dart';
 import '../widgets/hardware.dart';
+import '../widgets/product_photo.dart';
+import 'email_form.dart';
 import '../services/account.dart';
 import 'builder.dart';
 import 'store.dart';
@@ -39,21 +41,7 @@ class _HomeState extends State<Home> {
     ];
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.memory_rounded, color: blue, size: 30),
-            SizedBox(width: 7),
-            Text(
-              'PCraft',
-              style: TextStyle(
-                fontSize: 25,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -1.1,
-              ),
-            ),
-          ],
-        ),
+        title: const Brand(),
         actions: [
           IconButton(
             tooltip: t('Дүкендер', 'Магазины', 'Stores'),
@@ -108,31 +96,41 @@ class Discover extends StatelessWidget {
   const Discover(this.bench, {super.key});
   @override
   Widget build(BuildContext c) {
-    final t = c.t, cat = c.watch<Catalog>();
+    final cat = c.watch<Catalog>(),
+        t = c.t,
+        theme = Theme.of(c),
+        ws = c.watch<Workspace>();
+    final active = ws.build.isNotEmpty;
     final featured = [
       Kind.gpu,
       Kind.cpu,
+      Kind.board,
       Kind.ram,
+      Kind.psu,
       Kind.ssd,
-    ].map((k) => cat.of(k).last);
+    ].map((k) => cat.of(k).last).toList();
+    final header = theme.textTheme.titleLarge?.copyWith(
+      fontWeight: FontWeight.w800,
+      letterSpacing: -.6,
+    );
     return RefreshIndicator(
       onRefresh: cat.refresh,
       child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 30),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         children: [
           Material(
-            color: Theme.of(c).cardTheme.color,
+            color: theme.cardTheme.color,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               onTap: () => open(c, const Store()),
               borderRadius: BorderRadius.circular(16),
               child: Padding(
-                padding: const EdgeInsets.all(15),
+                padding: const EdgeInsets.all(14),
                 child: Row(
                   children: [
-                    const Icon(Icons.search),
-                    const SizedBox(width: 12),
+                    const Icon(Icons.search_rounded),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         t(
@@ -142,106 +140,128 @@ class Discover extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(Icons.tune, size: 20),
+                    const Icon(Icons.tune_rounded, size: 20),
                   ],
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 18),
-          Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xff143366),
-                  Color(0xff0e2756),
-                  Color(0xff1446a4),
-                ],
-              ),
-            ),
-            child: Stack(
-              alignment: Alignment.centerRight,
-              children: [
-                Positioned(
-                  right: -22,
-                  child: Hardware(
-                    height: (MediaQuery.sizeOf(c).width * .44).clamp(132, 218),
+          const SizedBox(height: 16),
+          LayoutBuilder(
+            builder: (context, size) {
+              final width = size.maxWidth;
+              return Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xff11264a),
+                      Color(0xff0b377c),
+                      Color(0xff1664dc),
+                    ],
+                    begin: Alignment.bottomLeft,
+                    end: Alignment.topRight,
                   ),
+                  border: Border.all(color: const Color(0x5056acff)),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(19),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      widthFactor: .59,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'SMART BUILDER',
-                            style: TextStyle(
-                              color: ice,
-                              letterSpacing: 1.7,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 11,
-                            ),
-                          ),
-                          const SizedBox(height: 9),
-                          Text(
-                            t(
-                              'Бюджетке сай компьютер',
-                              'ПК под твой бюджет',
-                              'A PC for your budget',
-                            ),
-                            style: const TextStyle(
-                              fontSize: 25,
-                              height: 1.1,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -.7,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          FilledButton(
-                            key: const Key('smart'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: ink,
-                              minimumSize: const Size(44, 42),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 15,
+                child: Stack(
+                  alignment: Alignment.centerRight,
+                  children: [
+                    Positioned(
+                      right: -width * .065,
+                      width: width * .61,
+                      child: Showcase(height: (width * .57).clamp(145, 230)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 22, 0, 22),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: SizedBox(
+                          width: width * .51,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'SMART BUILDER',
+                                style: TextStyle(
+                                  color: ice,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.4,
+                                ),
                               ),
-                            ),
-                            onPressed: () async {
-                              if (await open<bool>(c, const Suggest()) ==
-                                      true &&
-                                  c.mounted) {
-                                bench();
-                              }
-                            },
-                            child: Text(
-                              t('Жинау  →', 'Собрать  →', 'Build  →'),
-                            ),
+                              const SizedBox(height: 10),
+                              Text(
+                                t(
+                                  'Бюджетке сай компьютер',
+                                  'ПК под твой бюджет',
+                                  'A PC for your budget',
+                                ),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  height: 1.07,
+                                  fontSize: (width * .073).clamp(21, 33),
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -.85,
+                                ),
+                              ),
+                              const SizedBox(height: 21),
+                              FilledButton(
+                                key: const Key('smart'),
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: ink,
+                                  minimumSize: const Size(44, 42),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                  ),
+                                ),
+                                onPressed: () async {
+                                  if (await open<bool>(c, const Suggest()) ==
+                                          true &&
+                                      c.mounted) {
+                                    bench();
+                                  }
+                                },
+                                child: Text(
+                                  t('Жинау  →', 'Собрать  →', 'Build  →'),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
                       ),
                     ),
+                  ],
+                ),
+              );
+            },
+          ),
+          if (active)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                tileColor: theme.cardTheme.color,
+                leading: const Icon(Icons.memory_rounded, color: blue),
+                title: Text(
+                  '${t("Жинағым", "Моя сборка", "My build")}  ·  ${ws.build.length}/8',
+                ),
+                subtitle: Text(
+                  money(
+                    ws.build.values.map(cat.find).whereType<Product>().total,
                   ),
                 ),
-              ],
+                trailing: const Icon(Icons.chevron_right),
+                onTap: bench,
+              ),
             ),
-          ),
-          const SizedBox(height: 18),
-          Text(
-            t('Санаттар', 'Категории', 'Categories'),
-            style: Theme.of(c).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 21),
+          Text(t('Санаттар', 'Категории', 'Categories'), style: header),
+          const SizedBox(height: 12),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -251,54 +271,166 @@ class Discover extends StatelessWidget {
                     padding: const EdgeInsets.only(right: 10),
                     child: InkWell(
                       onTap: () => open(c, Store(kind: k)),
-                      borderRadius: BorderRadius.circular(15),
-                      child: Container(
-                        width: 82,
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: Theme.of(c).cardTheme.color,
-                        ),
-                        child: Column(
-                          children: [
-                            Hardware(kind: k, height: 53),
-                            Text(
-                              k.name.toUpperCase(),
-                              style: const TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 12,
-                              ),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Column(
+                        children: [
+                          ProductPhoto(cat.of(k).last, height: 68, width: 77),
+                          const SizedBox(height: 7),
+                          Text(
+                            k.name.toUpperCase(),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 11,
+                              letterSpacing: .5,
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          Text(
-            t('Таңдаулы модельдер', 'Подборка моделей', 'Featured parts'),
-            style: Theme.of(c).textTheme.titleLarge
-                ?.copyWith(fontWeight: FontWeight.w700),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  t('Ұсыныстар', 'Подборка', 'Featured'),
+                  style: header,
+                ),
+              ),
+              TextButton(
+                onPressed: () => open(c, const Store()),
+                child: Text(t('Барлығы →', 'Все →', 'See all →')),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
+          const FeedStatus(),
+          LayoutBuilder(
+            builder: (context, size) {
+              final cols = size.maxWidth >= 640 ? 3 : 2;
+              final width = (size.maxWidth - (cols - 1) * 12) / cols;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final part in featured)
+                    SizedBox(width: width, child: FeatureCard(part)),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
           Text(
             t(
               'Демо бағалар мен сипаттамалар',
               'Демо-цены и характеристики',
               'Sample prices and specifications',
             ),
-            style: Theme.of(c).textTheme.bodySmall,
+            style: theme.textTheme.bodySmall,
           ),
-          const FeedStatus(),
-          const SizedBox(height: 6),
-          for (final p in featured) PartTile(p),
         ],
       ),
     );
   }
+}
+
+class FeatureCard extends StatelessWidget {
+  final Product item;
+  const FeatureCard(this.item, {super.key});
+  @override
+  Widget build(BuildContext c) => Material(
+    color: Theme.of(c).cardTheme.color,
+    borderRadius: BorderRadius.circular(20),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => open(c, Detail(item)),
+      child: Padding(
+        padding: const EdgeInsets.all(7),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Stack(
+              children: [
+                ProductPhoto(
+                  item,
+                  width: double.infinity,
+                  height: 135,
+                  hero: true,
+                ),
+                Positioned(
+                  right: 2,
+                  top: 2,
+                  child: Theme(data: ThemeData.light(), child: Heart(item)),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.brand.toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                      color: Theme.of(c).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    item.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          money(item.price),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      IconButton.filled(
+                        visualDensity: VisualDensity.compact,
+                        style: IconButton.styleFrom(
+                          backgroundColor: blue,
+                          foregroundColor: Colors.white,
+                        ),
+                        onPressed: () {
+                          c.read<Workspace>().add(item.id);
+                          toast(
+                            c,
+                            c.t(
+                              'Себетке қосылды',
+                              'В корзине',
+                              'Added to cart',
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.add_shopping_cart, size: 17),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class Cart extends StatelessWidget {
@@ -320,7 +452,7 @@ class Cart extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
-                    leading: Hardware(kind: p.kind, height: 40),
+                    leading: ProductPhoto(p, height: 48),
                     title: Text(p.name),
                     subtitle: Text(money(p.price * ws.cart[p.id]!)),
                   ),
@@ -443,11 +575,21 @@ class Profile extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const CircleAvatar(
-          radius: 36,
-          child: Icon(Icons.person_outline, size: 38),
+        CircleAvatar(
+          radius: 38,
+          backgroundColor: blue.withValues(alpha: .18),
+          child: Icon(
+            user == null ? Icons.person_outline : Icons.account_circle_outlined,
+            size: 42,
+          ),
         ),
         const SizedBox(height: 12),
+        if (user?.displayName?.isNotEmpty == true)
+          Text(
+            user!.displayName!,
+            style: Theme.of(c).textTheme.headlineSmall,
+            textAlign: TextAlign.center,
+          ),
         Text(
           user?.email ?? t('Қонақ', 'Гость', 'Guest'),
           textAlign: TextAlign.center,
@@ -462,8 +604,9 @@ class Profile extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 22),
+        if (user != null && !user.emailVerified) const VerificationCard(),
         if (user != null &&
-            s.prefs.getBool('imported.${user.id}') != true &&
+            s.prefs.getBool('imported.${user.uid}') != true &&
             Workspace(s.prefs).hasData)
           FilledButton(
             onPressed: ws.importGuest,
@@ -503,7 +646,7 @@ class Profile extends StatelessWidget {
             s.enter(false);
             if (user != null) {
               try {
-                await Account.auth!.signOut();
+                await Account.logout();
               } catch (_) {
                 if (c.mounted) {
                   toast(
@@ -523,4 +666,82 @@ class Profile extends StatelessWidget {
       ],
     );
   }
+}
+
+class VerificationCard extends StatefulWidget {
+  const VerificationCard({super.key});
+  @override
+  State<VerificationCard> createState() => _VerificationState();
+}
+
+class _VerificationState extends State<VerificationCard> {
+  bool busy = false;
+  Future<void> request(bool send) async {
+    setState(() => busy = true);
+    final user = Account.auth!.currentUser!;
+    try {
+      if (send) {
+        await user.sendEmailVerification();
+      } else {
+        await user.reload();
+      }
+      if (!mounted) return;
+      if (send) {
+        toast(
+          context,
+          context.t(
+            'Растау сілтемесі жіберілді',
+            'Ссылка отправлена',
+            'Verification link sent',
+          ),
+        );
+      } else if (!Account.auth!.currentUser!.emailVerified) {
+        toast(
+          context,
+          context.t(
+            'Поштаңызды тексеріңіз',
+            'Проверьте почту',
+            'Check your inbox',
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) toast(context, authError(context, e));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext c) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        children: [
+          Text(
+            c.t(
+              'Email расталмаған',
+              'Почта не подтверждена',
+              'Email not verified',
+            ),
+          ),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(
+                onPressed: busy ? null : () => request(true),
+                child: Text(
+                  c.t('Сілтеме жіберу', 'Выслать ссылку', 'Send link'),
+                ),
+              ),
+              TextButton(
+                onPressed: busy ? null : () => request(false),
+                child: Text(c.t('Тексеру', 'Проверить', 'Check status')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
 }

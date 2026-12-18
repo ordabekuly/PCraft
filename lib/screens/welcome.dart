@@ -1,8 +1,9 @@
-import '../models/product.dart';
+import '../widgets/product_photo.dart';
+import 'email_form.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../services/account.dart';
 import '../providers/workspace.dart';
@@ -42,6 +43,7 @@ class Welcome extends StatefulWidget {
 
 class _WelcomeState extends State<Welcome> {
   int page = 0;
+  bool waiting = false;
   final slides = PageController();
   @override
   void dispose() {
@@ -94,24 +96,7 @@ class _WelcomeState extends State<Welcome> {
                       alignment: Alignment.centerRight,
                       child: Languages(),
                     ),
-                  const Center(
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                            text: 'P',
-                            style: TextStyle(color: blue),
-                          ),
-                          TextSpan(text: 'Craft'),
-                        ],
-                      ),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 34,
-                        letterSpacing: -1.5,
-                      ),
-                    ),
-                  ),
+                  const Center(child: Brand()),
                   if (s.stage == 1) ...[
                     SizedBox(
                       height: 355,
@@ -124,9 +109,9 @@ class _WelcomeState extends State<Welcome> {
                               child: Column(
                                 children: [
                                   if (i < 2)
-                                    Hardware(
+                                    Showcase(
                                       height: 205,
-                                      kind: i == 0 ? Kind.tower : Kind.gpu,
+                                      asset: i == 0 ? 'tower22' : 'gpu6',
                                     )
                                   else
                                     const SizedBox(
@@ -188,7 +173,7 @@ class _WelcomeState extends State<Welcome> {
                       child: Text(t('Өткізу', 'Пропустить', 'Skip')),
                     ),
                   ] else ...[
-                    const Hardware(height: 225),
+                    const Showcase(height: 225),
                     Text(
                       t(
                         'Өз компьютеріңді жина',
@@ -226,7 +211,7 @@ class _WelcomeState extends State<Welcome> {
                             'Continue with email',
                           ),
                         ),
-                        onPressed: () => email(false),
+                        onPressed: waiting ? null : () => email(false),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
@@ -249,31 +234,13 @@ class _WelcomeState extends State<Welcome> {
                             'Continue with Google',
                           ),
                         ),
-                        onPressed: () async {
-                          if (!ready()) return;
-                          try {
-                            await Account.auth!.signInWithOAuth(
-                              OAuthProvider.google,
-                              redirectTo: Account.redirect,
-                            );
-                          } catch (_) {
-                            if (c.mounted) {
-                              toast(
-                                c,
-                                t(
-                                  'Кіру мүмкін болмады',
-                                  'Ошибка входа',
-                                  'Sign in failed',
-                                ),
-                              );
-                            }
-                          }
-                        },
+                        onPressed: waiting ? null : signInGoogle,
                       ),
+                      if (waiting) const LinearProgressIndicator(),
                       const SizedBox(height: 16),
                       TextButton.icon(
                         key: const Key('guest'),
-                        onPressed: () => s.enter(true),
+                        onPressed: waiting ? null : () => s.enter(true),
                         label: Text(
                           t(
                             'Қонақ ретінде жалғастыру',
@@ -284,7 +251,7 @@ class _WelcomeState extends State<Welcome> {
                         icon: const Icon(Icons.arrow_forward),
                       ),
                       TextButton(
-                        onPressed: () => email(true),
+                        onPressed: waiting ? null : () => email(true),
                         child: Text(
                           t('Тіркелу', 'Создать аккаунт', 'Create an account'),
                         ),
@@ -300,14 +267,30 @@ class _WelcomeState extends State<Welcome> {
     );
   }
 
+  Future<void> signInGoogle() async {
+    if (!ready()) return;
+    setState(() => waiting = true);
+    try {
+      await Account.google();
+    } catch (e) {
+      if (e is GoogleSignInException &&
+          e.code == GoogleSignInExceptionCode.canceled) {
+        return;
+      }
+      if (mounted) toast(context, authError(context, e));
+    } finally {
+      if (mounted) setState(() => waiting = false);
+    }
+  }
+
   bool ready() {
     if (Account.auth != null) return true;
     toast(
       context,
       context.t(
-        'Supabase бапталмаған. Қонақ ретінде кіріңіз.',
-        'Supabase не настроен. Доступен гостевой режим.',
-        'Supabase is not configured. Guest mode is available.',
+        'Firebase бапталмаған. Қонақ ретінде кіріңіз.',
+        'Firebase не настроен. Доступен гостевой режим.',
+        'Firebase is not configured. Guest mode is available.',
       ),
     );
     return false;
@@ -320,138 +303,5 @@ class _WelcomeState extends State<Welcome> {
         MaterialPageRoute(builder: (_) => EmailForm(signup: signup)),
       );
     }
-  }
-}
-
-class EmailForm extends StatefulWidget {
-  final bool signup;
-  const EmailForm({super.key, required this.signup});
-  @override
-  State<EmailForm> createState() => _EmailState();
-}
-
-class _EmailState extends State<EmailForm> {
-  final mail = TextEditingController(),
-      password = TextEditingController(),
-      name = TextEditingController(),
-      confirm = TextEditingController();
-  bool busy = false, hide = true;
-  @override
-  void dispose() {
-    for (final field in [mail, password, name, confirm]) {
-      field.dispose();
-    }
-    super.dispose();
-  }
-
-  Future<void> submit() async {
-    final t = context.t;
-    final address = mail.text.trim(), pass = password.text;
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(address) ||
-        pass.isEmpty ||
-        (widget.signup &&
-            (name.text.trim().isEmpty ||
-                pass.length < 8 ||
-                pass != confirm.text))) {
-      toast(
-        context,
-        t(
-          'Өрістерді тексеріңіз. Жаңа құпиясөз кемінде 8 таңба болуы керек.',
-          'Проверьте поля. Новый пароль от 8 символов.',
-          'Check your entries. New passwords require 8 characters.',
-        ),
-      );
-      return;
-    }
-    setState(() => busy = true);
-    try {
-      final auth = Account.auth!;
-      if (widget.signup) {
-        final result = await auth.signUp(
-          email: address,
-          password: pass,
-          data: {'full_name': name.text.trim()},
-          emailRedirectTo: Account.redirect,
-        );
-        if (mounted && result.session == null) {
-          toast(
-            context,
-            t('Поштаңызды тексеріңіз', 'Проверьте почту', 'Check your inbox'),
-          );
-        }
-      } else {
-        await auth.signInWithPassword(email: address, password: pass);
-      }
-      if (mounted) Navigator.pop(context);
-    } catch (_) {
-      if (mounted) {
-        toast(
-          context,
-          t(
-            'Email немесе құпиясөзді тексеріңіз',
-            'Проверьте почту и пароль',
-            'Check your email and password',
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext c) {
-    final t = c.t,
-        title = widget.signup
-            ? c.t('Тіркелу', 'Регистрация', 'Register')
-            : c.t('Кіру', 'Войти', 'Sign in');
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          if (widget.signup)
-            TextField(
-              controller: name,
-              decoration: InputDecoration(
-                labelText: t('Аты-жөніңіз', 'Имя', 'Name'),
-              ),
-            ),
-          TextField(
-            controller: mail,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(labelText: 'Email'),
-          ),
-          TextField(
-            controller: password,
-            obscureText: hide,
-            decoration: InputDecoration(
-              labelText: t('Құпиясөз', 'Пароль', 'Password'),
-              suffixIcon: IconButton(
-                onPressed: () => setState(() => hide = !hide),
-                icon: Icon(hide ? Icons.visibility : Icons.visibility_off),
-              ),
-            ),
-          ),
-          if (widget.signup)
-            TextField(
-              controller: confirm,
-              obscureText: hide,
-              decoration: InputDecoration(
-                labelText: t(
-                  'Құпиясөзді қайталаңыз',
-                  'Повтор пароля',
-                  'Confirm password',
-                ),
-              ),
-            ),
-          const SizedBox(height: 24),
-          FilledButton(
-            onPressed: busy ? null : submit,
-            child: Text(busy ? '…' : title),
-          ),
-        ],
-      ),
-    );
   }
 }

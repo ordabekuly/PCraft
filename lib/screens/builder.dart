@@ -6,6 +6,7 @@ import '../providers/workspace.dart';
 import '../services/builder.dart';
 import '../models/product.dart';
 import '../widgets/hardware.dart';
+import '../widgets/product_photo.dart';
 import 'store.dart';
 import 'welcome.dart';
 
@@ -59,6 +60,25 @@ class _SuggestState extends State<Suggest> {
   String? cpu, gpu;
   Rig? rig;
   bool searched = false;
+  final buttonKey = GlobalKey();
+  void generate(Catalog cat) {
+    setState(() {
+      searched = true;
+      rig = Rig.suggest(cat.parts, budget, goal, cpu: cpu, gpu: gpu);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = buttonKey.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(
+          target,
+          alignment: 0.17,
+          duration: Durations.medium2,
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
   void change(VoidCallback update) => setState(() {
     update();
     rig = null;
@@ -77,31 +97,99 @@ class _SuggestState extends State<Suggest> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(t('Бюджет', 'Бюджет', 'Budget')),
+          Container(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xff102447), Color(0xff154a9d)],
+              ),
+              borderRadius: BorderRadius.circular(21),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t('БЮДЖЕТ', 'БЮДЖЕТ', 'BUDGET'),
+                  style: const TextStyle(
+                    color: ice,
+                    letterSpacing: 1.8,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 11,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  money(budget),
+                  style: Theme.of(c).textTheme.headlineMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                Slider(
+                  min: 250000,
+                  max: 1000000,
+                  divisions: 150,
+                  activeColor: ice,
+                  inactiveColor: Colors.white24,
+                  value: budget,
+                  onChanged: (v) => change(() => budget = v.roundToDouble()),
+                ),
+                const Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          '250 000 ₸',
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          '1 000 000 ₸',
+                          style: TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
           Text(
-            money(budget),
-            style: Theme.of(c).textTheme.headlineMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
+            t('Қолдану мақсаты', 'Задачи', 'Purpose'),
+            style: Theme.of(c).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
-          Slider(
-            min: 250000,
-            max: 1000000,
-            divisions: 150,
-            value: budget,
-            onChanged: (v) => change(() => budget = v.roundToDouble()),
-          ),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             children: [
               for (final g in Goal.values)
                 ChoiceChip(
                   showCheckmark: false,
+                  avatar: Icon(
+                    [
+                      Icons.sports_esports_outlined,
+                      Icons.movie_creation_outlined,
+                      Icons.school_outlined,
+                    ][g.index],
+                    size: 16,
+                  ),
                   label: Text(choices[g.index]),
                   selected: g == goal,
                   onSelected: (_) => change(() => goal = g),
                 ),
             ],
           ),
+          const SizedBox(height: 10),
           for (final k in [Kind.cpu, Kind.gpu])
             Row(
               children: [
@@ -134,11 +222,8 @@ class _SuggestState extends State<Suggest> {
           const SizedBox(height: 14),
           FilledButton.icon(
             key: const Key('generate'),
-            onPressed: () => setState(() {
-              searched = true;
-              rig = Rig.suggest(cat.parts, budget, goal, cpu: cpu, gpu: gpu);
-            }),
-            icon: const Icon(Icons.auto_awesome),
+            onPressed: () => generate(cat),
+            icon: Icon(Icons.auto_awesome, key: buttonKey),
             label: Text(t('Жинақ ұсыну', 'Подобрать сборку', 'Generate build')),
           ),
           if (searched && rig == null)
@@ -268,7 +353,23 @@ class Bench extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
-                Hardware(height: 175, installed: rig.parts.keys.toSet()),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      height: 168,
+                      decoration: BoxDecoration(
+                        gradient: RadialGradient(
+                          colors: [
+                            blue.withValues(alpha: .18),
+                            blue.withValues(alpha: 0),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Hardware(height: 175, installed: rig.parts.keys.toSet()),
+                  ],
+                ),
                 Text(
                   money(rig.price),
                   style: Theme.of(c).textTheme.headlineSmall
@@ -335,7 +436,9 @@ class Bench extends StatelessWidget {
           Card(
             child: ListTile(
               contentPadding: const EdgeInsets.only(left: 8),
-              leading: Hardware(kind: k, height: 39),
+              leading: rig.parts[k] == null
+                  ? Hardware(kind: k, height: 39)
+                  : ProductPhoto(rig.parts[k]!, height: 49),
               title: Text(rig.parts[k]?.name ?? c.kind(k)),
               subtitle: rig.parts[k] == null
                   ? null
